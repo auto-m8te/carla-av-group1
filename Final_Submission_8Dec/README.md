@@ -12,5 +12,4 @@
 
 Source files: `report/` (deck and report builders), `docs/` (Markdown sources), `carla_av/` (code and all results).
 Run the simulation live: start CARLA, then `carla_av\demo.ps1` (`city`, `navigation`, `moving`, `curves`).
-Separate full-quality clips: GitHub Release v2.0. Re-record: `carla_av
-ecord_final_demo.ps1`.
+Separate full-quality clips: GitHub Release v2.0. Re-record: `carla_av\record_final_demo.ps1`.
