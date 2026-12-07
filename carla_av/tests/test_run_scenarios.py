@@ -241,3 +241,13 @@ def test_lidar_noise_reaches_the_sensor_mount():
     assert lidar_mount(static, AvoidanceConfig()).noise_stddev == 0.05
     assert lidar_mount(moving, AvoidanceConfig()).noise_stddev == 0.05
     assert lidar_mount(RunParams("Town04", "empty_lane", 1, 40.0, 8.0), AvoidanceConfig()).noise_stddev == 0.0
+
+
+def test_waiting_at_red_light_is_not_the_scenario_stop():
+    from scenarios.run_scenarios import waiting_at_light
+    # the adapter reports a red light as light_gap + light_stop_shift
+    assert waiting_at_light(light_gap=1.6, obstacle_distance=5.6, stop_shift=4.0)
+    assert not waiting_at_light(light_gap=None, obstacle_distance=12.0, stop_shift=4.0)
+    # a real obstacle closer than the light is the stop the scenario asks for
+    assert not waiting_at_light(light_gap=40.0, obstacle_distance=10.0, stop_shift=4.0)
+    assert not waiting_at_light(light_gap=1.6, obstacle_distance=None, stop_shift=4.0)

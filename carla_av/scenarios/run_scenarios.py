@@ -579,6 +579,15 @@ def setup_scenario(world: carla.World, params: RunParams, cfg: AvoidanceConfig, 
     raise NoUsableRoad(f"{params.town}: no usable road for {params.scenario}")
 
 
+def waiting_at_light(light_gap: Optional[float], obstacle_distance: Optional[float], stop_shift: float) -> bool:
+    """True when the controller is stopping for a red/amber stop line, not a real obstacle.
+
+    The adapter reports a stop line to the controller as light_gap + stop_shift."""
+    if light_gap is None or obstacle_distance is None:
+        return False
+    return abs(obstacle_distance - (light_gap + stop_shift)) < 1e-6
+
+
 def is_finished(scenario: str, row: dict, stopped_for: float, passed_m: float) -> bool:
     if row["collision"]:
         return True
@@ -727,7 +736,7 @@ def _drive_loop(world, ego, bridge, ctrl, params, out: Path, collided: dict, gt_
                     "lane_source": params.lane_source, "obstacle_source": params.obstacle_source,
                 })
             # Waiting at a red light is not the stop the scenario asks for.
-            at_light = bridge.light_gap is not None and p.obstacle_distance == bridge.light_gap
+            at_light = waiting_at_light(bridge.light_gap, p.obstacle_distance, bridge.config.light_stop_shift)
             stopped_for = stopped_for + FIXED_DT if cmd.mode == Mode.STOPPED and not at_light else 0.0
             if ((params.route.done if params.scenario == "route" else
                  is_finished(params.scenario, row, stopped_for, p.distance_travelled - params.obstacle_m))
