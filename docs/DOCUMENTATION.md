@@ -4,7 +4,7 @@ Engineering Teamwork, WS2026/27, SRH Berlin (Prof. A. Laboudi)
 
 Team: Khalid · Abir · Adil · Prithiv · Omar
 
-Status: 17 November 2026 (Sprint 1: 10–24 November 2026)
+Status: 7 December 2026 (final; presentation 8 December 2026). Plan and schedule: `docs/project_schedule.md`
 
 This document explains, step by step, what the team built, why each choice was made,
 how it was tested, and how to run it. It was written with Claude Code from the
@@ -69,6 +69,7 @@ system could be integrated and tested (see `docs/team_plan.md`, Section 6).
 | 13 | 11 Nov | Route planner robust to bad map segments; speed-dependent look-ahead | `9c570e1`, `e3435f7` |
 | 14 | 11 Nov | IEEE report, slides, Section IV innovation | `65ed70b` |
 | 15 | 17 Nov | Prithiv's Lanebot reviewed and its ideas integrated (Section 9) | `7cf6e88` |
+| 16 | 7 Dec | Final evaluation of the Lanebot ideas (Runs E1, E2, F); red-light stop bug fixed | – |
 
 Every step was merged only after it ran in CARLA and its automated tests passed.
 
@@ -211,9 +212,10 @@ Windows CARLA machine, so its **ideas** were ported into our pipeline, each with
 ### 9.3 New scenarios
 
 - `pedestrian_crossing`: a pedestrian crosses 35–55 m ahead when we are 28 m away.
-  First run: stopped 10 m before them, drove on when clear.
+  First run: stopped 10 m before them, drove on when clear. Run F: 30/30 over 6 towns.
 - `emergency_vehicle`: an ambulance with blue lights starts 45 m behind at 11 m/s and passes.
-  First run: car yielded (0.7 m right, half speed), then followed it.
+  First run: car yielded (0.7 m right, half speed), then followed it. Run F: 25/25 over 5 towns
+  (Town10HD has no road long enough for this set-up).
 
 ---
 
@@ -231,13 +233,28 @@ so perception errors are measured, not guessed.
 | Run D | city navigation (pure pursuit, before Prithiv's ideas) | 60 | obstacle stops 30/30, goal reached 29/30, strict route 18/30, 0 collisions |
 | Regression | detector re-check after navigation changes | 30 | 30/30 |
 | Check run (17 Nov) | Town03 at night, 12 traffic cars, incl. pedestrian + ambulance | 5 | 5/5, 0 collisions, 0 s speeding, 0 s off-road, 0 near misses |
+| Run E1 | Run D again, same seeds, Stanley steering (lights ignored) | 60 | strict route 22/30, goal 29/30, obstacle stops 30/30, 0 collisions |
+| Run E2 | Run D again, same seeds, Stanley + traffic lights (final car) | 60 | strict route 22/30, goal 29/30, obstacle stops 30/30, 0 red lights crossed, 0 collisions |
+| Run F | pedestrian crossing (6 towns) + emergency vehicle (5 towns) | 55 | 30/30 + 25/25, 0 collisions |
 
 Run B failures: 4 lead-brake runs stayed 5–6 m back but did not fully stop in time;
 2 oncoming overtakes in Town02 did not complete. 277 unit tests run without CARLA
 (`python -m pytest -q`).
 
-**Pending:** re-running Run D with Stanley steering and traffic lights (same seeds) to measure
-the before/after effect of Prithiv's ideas.
+**Before/after Prithiv's ideas (same seeds).** Stanley steering fixed 8 routes that pure pursuit
+failed by cutting corners at junction exits, but 4 previously passing routes now fail because it
+overshoots some planned lane changes (worst 10.8 m in Town04). Net strict success 18/30 → 22/30; the
+median per-route maximum offset fell from 0.99 m to 0.78 m, the mean rose from 1.42 m to 1.59 m.
+Obeying traffic lights (E2) kept 22/30 and crossed 0 red lights.
+
+**Bug found in the final evaluation.** The first E2 obstacle runs ended while the car waited at a red
+light (7/30): the runner compared the controller's obstacle distance with the light gap, but the
+adapter reports the stop line `light_stop_shift` (4 m) further away. Fixed with
+`waiting_at_light()` in `scenarios/run_scenarios.py` plus a unit test (278 tests), and the 30 runs
+were repeated (30/30). The buggy runs are kept in `carla_av/results_nav_lights_full_bug/`.
+
+Re-run everything: `carla_av\run_final_eval.ps1` (restarts CARLA when a map load crashes it), then
+`python -m analysis.prithiv_eval --out ../report/figures`.
 
 ---
 
@@ -301,17 +318,16 @@ Useful flags: `--traffic N`, `--night`, `--cluster`, `--realtime --hud`, `--lane
 | `carla_av/tests/` | 277 unit tests |
 | `carla_av/results*/` | CSV logs and summaries of the evaluations |
 | `prithiv/` | Prithiv's ROS 2 Lanebot (reference) |
-| `report/` | IEEE report, slides (`Group1_Progress_Presentation.pptx`), figures, videos |
-| `docs/` | team plan, this documentation |
+| `report/` | IEEE report, final slides (`Group1_Final_Presentation.pptx`), progress slides, figures, videos |
+| `docs/` | team plan, project schedule, presentation guide, this documentation |
 
 ---
 
 ## 14. Limitations and next steps
 
-- No dense traffic or crowds of pedestrians evaluated yet; pedestrian and ambulance
-  scenarios have first runs only.
+- Dense traffic only in short check runs; no crowds of pedestrians.
 - Steering in the main evaluation and the LiDAR corridor still use map geometry.
 - Camera lane detection is weak in Town01 and Town10HD.
 - Junctions without traffic lights have no right-of-way logic.
-- Next: full multi-town evaluation of the new scenarios and of Run D with Stanley + lights;
-  right-of-way at unsignalled junctions; camera fixes per town.
+- Stanley overshoots some planned lane changes; tune its gain per manoeuvre.
+- Next: right-of-way at unsignalled junctions; camera fixes per town; dense-traffic evaluation.

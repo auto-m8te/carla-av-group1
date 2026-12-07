@@ -92,6 +92,15 @@ while i < len(lines):
                         run.font.size = Pt(9.5)
         doc.add_paragraph()
         continue
+    img = re.match(r"^!\[[^\]]*\]\(([^)]+)\)\s*$", line.strip())
+    if img:
+        import os
+        from docx.shared import Inches
+        pic = os.path.join(os.path.dirname(os.path.abspath(src)), img.group(1))
+        if os.path.exists(pic):
+            doc.add_picture(pic, width=Inches(6.3))
+        i += 1
+        continue
     if line.startswith("#"):
         level = len(line) - len(line.lstrip("#"))
         doc.add_heading(line.lstrip("#").strip(), level=min(level - 1, 3) if level > 1 else 0)
