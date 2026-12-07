@@ -1,0 +1,96 @@
+{
+  "before_strict": "18/30",
+  "before_goal": "29/30",
+  "before_obstacle": "30/30",
+  "before_collisions": "0",
+  "stanley_strict": "22/30",
+  "stanley_goal": "29/30",
+  "stanley_obstacle": "30/30",
+  "stanley_collisions": "0",
+  "lights_strict": "22/30",
+  "lights_goal": "29/30",
+  "lights_obstacle": "30/30",
+  "lights_violations": "0",
+  "lights_collisions": "0",
+  "raw": {
+    "nav": {
+      "before": {
+        "route_runs": 30,
+        "strict": 18,
+        "goal": 29,
+        "obstacle_runs": 30,
+        "obstacle_ok": 30,
+        "collisions": 0,
+        "violations": null,
+        "lane_rms": 0.2680021945283166,
+        "lane_max": 1.4203752574612198,
+        "lane_max_median": 0.9917825999761737,
+        "time": 56.87
+      },
+      "stanley": {
+        "route_runs": 30,
+        "strict": 22,
+        "goal": 29,
+        "obstacle_runs": 30,
+        "obstacle_ok": 30,
+        "collisions": 0,
+        "violations": null,
+        "lane_rms": 0.30405067489732684,
+        "lane_max": 1.5932077628948165,
+        "lane_max_median": 0.7779054371509382,
+        "time": 58.59166666666667
+      },
+      "lights": {
+        "route_runs": 30,
+        "strict": 22,
+        "goal": 29,
+        "obstacle_runs": 30,
+        "obstacle_ok": 30,
+        "collisions": 0,
+        "violations": 0,
+        "lane_rms": 0.2352314263829136,
+        "lane_max": 1.5953527487649926,
+        "lane_max_median": 0.8014424055911682,
+        "time": 111.44333333333334
+      }
+    },
+    "city": {
+      "pedestrian_crossing": {
+        "runs": 30,
+        "ok": 30,
+        "collisions": 0,
+        "min_gap": 6.345955938100815,
+        "towns": 6,
+        "near_misses": 0
+      },
+      "emergency_vehicle": {
+        "runs": 25,
+        "ok": 25,
+        "collisions": 0,
+        "min_gap": 1.5394226778298616,
+        "towns": 5,
+        "near_misses": 0
+      }
+    }
+  },
+  "city": {
+    "pedestrian_crossing": {
+      "runs": 30,
+      "ok": 30,
+      "collisions": 0,
+      "min_gap": 6.345955938100815,
+      "towns": 6,
+      "near_misses": 0
+    },
+    "emergency_vehicle": {
+      "runs": 25,
+      "ok": 25,
+      "collisions": 0,
+      "min_gap": 1.5394226778298616,
+      "towns": 5,
+      "near_misses": 0
+    }
+  },
+  "note": "Median max. offset from the route: 0.99 m before, 0.78 m Stanley, 0.80 m Stanley + lights; a few lane changes overshoot more with Stanley. Strict = never >1.5 m off the route outside junctions; goal = ended within 6 m of the destination.",
+  "speaker": "Same six towns, same random seeds, so the routes and obstacles are identical. Pure pursuit kept 18/30 routes within 1.5 m; Stanley steering from Prithiv's Lanebot gives 22/30. With traffic lights obeyed as well it is 22/30, with 0 red lights crossed. Stanley fixes the corner cutting at junction exits, but overshoots a few planned lane changes, so it is not a free win. Collisions: 0, 0 and 0."
+}
